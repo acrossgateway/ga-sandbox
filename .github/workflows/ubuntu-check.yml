@@ -14,8 +14,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: checkout
-      uses: actions/checkout@v4
+    # - name: checkout
+    #   uses: actions/checkout@v4
 
     - name: create github.json
       env:
@@ -67,8 +67,8 @@ jobs:
     if: always()
     runs-on: windows-latest
     steps:
-      - name: checkout
-        uses: actions/checkout@v4
+      # - name: checkout
+      #   uses: actions/checkout@v4
 
       - name: result
         shell: pwsh
