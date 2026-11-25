@@ -2,15 +2,29 @@ name: main
 
 on:
   workflow_dispatch:
+     inputs:
+       url:
+         type: string         
+
+env:
+  URL: ${{ inputs.source-git-url || 'http://localhost' }}
 
 jobs:
   call:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
 
     steps:
     - name: checkout
       id: checkout
       uses: actions/checkout@v6
+
+    - name: echo
+      id: echo
+      env:
+        URL: ${{ env.URL }}
+      shell: bash
+      run: |
+        echo $URL
 
     - name: call json param
       id: call
