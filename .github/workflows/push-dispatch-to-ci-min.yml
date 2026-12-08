@@ -1,0 +1,45 @@
+name: Dispatch push event to CI repository (first commit only)
+
+on:
+  workflow_dispatch: 
+  # push:
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch:
+    runs-on: ${{ vars.PUSH_DISPATCH_RUNNER }}
+    steps:
+      - name: Dispatch push event
+        uses: actions/github-script@v7
+        env:
+          CI_REPO: ${{ vars.CI_REPO }}
+          PUSH_EVENT_NAME: ${{ vars.PUSH_DISPATCH_EVENT }}
+        with:
+          # CIリポジトリへのrepository_dispatch権限を持つトークンを
+          # CI_REPO_DISPATCH_TOKEN secretに設定してください。
+          github-token: ${{ secrets.PUSH_DISPATCH_TOKEN }}
+          script: |
+            const target = process.env.CI_REPO;
+            const eventType = process.env.PUSH_DISPATCH_EVENT;
+
+            
+            const [owner, repo] = target.split('/');
+            const payload = context.payload;
+
+            await github.rest.repos.createDispatchEvent({
+              owner,
+              repo,
+              event_type: eventType,
+              client_payload: {
+                github: {
+                  ...payload,
+                  commits: Array.isArray(payload.commits)
+                    ? payload.commits.slice(0, 1)
+                    : [],
+                },
+              },
+            });
+
+            core.info(`Dispatched '${eventType}' to ${target} with at most one commit.`);
